@@ -25,5 +25,4 @@ public abstract class Creature extends Entity {
         this.alive = true;
         
     }
-
 }

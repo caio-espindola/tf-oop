@@ -25,3 +25,6 @@ replay_pid*
 
 # IDE workspace stuff
 .idea
+
+# Vaadin generated stuff
+frontend/generated/*

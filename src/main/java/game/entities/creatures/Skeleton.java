@@ -35,4 +35,14 @@ public class Skeleton extends Creature {
 
     }
 
+    public Skeleton(int max_hp, int max_mana, int defense, int level, int index){
+
+        super(max_hp, max_mana, defense, level);
+
+        this.name = "Syntax Skeleton " + index;
+
+        this.addEffect(new Undying(-1));
+
+    }
+
 }

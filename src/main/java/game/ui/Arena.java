@@ -11,6 +11,7 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.router.Route;
 import game.entities.Entity;
+import game.entities.PlaceHolder;
 import game.entities.actions.Action;
 import game.entities.creatures.Creature;
 import game.entities.creatures.CreatureAI;
@@ -43,6 +44,8 @@ public class Arena extends VerticalLayout {
     private static Mission current_mission;
     private static Battle battle;
     private static Entity active_entity;
+    private static Paragraph[] hero_data;
+    private static Paragraph[] enemy_data;
 
     public Arena() {
         add(new H2("Arena"));
@@ -67,7 +70,10 @@ public class Arena extends VerticalLayout {
 
         end_battle_button.setText("End Battle");
         end_battle_button.setEnabled(false);
-        end_battle_button.addClickListener(e -> getUI().ifPresent(ui -> ui.navigate(Summary.class)));
+        end_battle_button.addClickListener(e -> {
+            Summary.setRewards(current_mission);
+            getUI().ifPresent(ui -> ui.navigate(Summary.class));
+        });
 
         for (int i = 0; i < 9; i++){
             entity_avatars[i] = new Avatar();
@@ -78,6 +84,8 @@ public class Arena extends VerticalLayout {
 
         add(mission_select, confirm_mission_button);
     }
+
+    // SETUP
 
     private HorizontalLayout createBattleInterface() {
 
@@ -93,12 +101,124 @@ public class Arena extends VerticalLayout {
 
         action_button.setEnabled(false);
         action_button.addClickListener(clickEvent -> {
-            action(action_selector.getValue(), target_selector.getValue());
+            action(action_selector.getValue(), target_selector.getValue()); // being called twice per click?
         });
+
+        action_selector.setLabel("Action");
+        target_selector.setLabel("Target");
 
         bi.add(active_entity_text, action_selector, target_selector, action_button);
 
         return bi;
+
+    }
+
+    private static HorizontalLayout createBattleField() {
+
+        // AVATARS
+
+        HorizontalLayout bf = new HorizontalLayout();
+
+        HorizontalLayout left = new HorizontalLayout();
+        HorizontalLayout right = new HorizontalLayout();
+
+        VerticalLayout left_back = new VerticalLayout();
+        VerticalLayout left_front = new VerticalLayout();
+        VerticalLayout right_back = new VerticalLayout();
+        VerticalLayout right_front = new VerticalLayout();
+
+        left_back.add(entity_avatars[0], entity_avatars[1]);
+        left_front.add(entity_avatars[2], entity_avatars[3]);
+
+        right_back.add(entity_avatars[4], entity_avatars[5], entity_avatars[6]);
+        right_front.add(entity_avatars[7], entity_avatars[8]);
+
+        left_back.setJustifyContentMode(JustifyContentMode.CENTER);
+        left_front.setJustifyContentMode(JustifyContentMode.CENTER);
+        right_back.setJustifyContentMode(JustifyContentMode.CENTER);
+        right_front.setJustifyContentMode(JustifyContentMode.CENTER);
+
+        left.add(left_back, left_front);
+        right.add(right_front, right_back);
+
+        bf.add(left, right);
+
+        // STATS
+
+        HorizontalLayout sf = new HorizontalLayout();
+        VerticalLayout hero_f = new VerticalLayout();
+        VerticalLayout enemy_f = new VerticalLayout();
+
+        hero_data = new Paragraph[4];
+        enemy_data = new Paragraph[5];
+
+        for (int i = 0; i < 4; i++){
+            hero_data[i] = new Paragraph();
+            hero_data[i].setMaxWidth("400px");
+            hero_f.add(hero_data[i]);
+        }
+
+        for (int i = 0; i < 5; i++){
+            enemy_data[i] = new Paragraph();
+            enemy_data[i].setWidth("400px");
+            enemy_f.add(enemy_data[i]);
+        }
+
+        hero_f.setJustifyContentMode(JustifyContentMode.CENTER);
+        enemy_f.setJustifyContentMode(JustifyContentMode.CENTER);
+
+        sf.add(hero_f, enemy_f);
+
+        bf.add(sf);
+
+        return bf;
+    }
+
+    private static void setupBattle(Mission currentMission) {
+
+        // AVATARS
+
+        ArrayList<Hero> heroes = Guild.getHeroes();
+        ArrayList<Entity> enemies = currentMission.getEnemies();
+
+        ArrayList<Entity> aux = new ArrayList<>(heroes);
+        aux.addAll(enemies);
+
+        for (int i = 0; i < 9; i++){
+            entity_avatars[i].setName(aux.get(i).getName());
+        }
+
+        entities = aux;
+
+        target_selector.setItems(entities);
+
+        // STATS
+
+        updateStats();
+    }
+
+    // BATTLE
+
+    private void startBattle() {
+
+        removeAll();
+        add(new H2("Battle"));
+
+        add(battle_field,
+                battle_interface,
+                end_battle_button,
+                battle_log);
+
+        battle = new Battle();
+
+        for (int i = 0; i < 9; i++){
+            boolean success = battle.add(entities.get(i), Battle.Position.atIndex(i));
+            System.out.println("Add " + entities.get(i) + " success: " + success);
+        }
+
+        battle.start();
+
+        battle.passActive();
 
     }
 
@@ -124,38 +244,36 @@ public class Arena extends VerticalLayout {
 
             Notification notif = Notification.show("Unknown Error: " + e.getMessage());
             notif.setPosition(Notification.Position.MIDDLE);
+            notif.setDuration(10000);
 
         }
 
+        updateStats();
+
         return result;
+    }
+
+    public static void updateStats(){
+
+        for (int i = 0; i < 4; i++){
+            Entity e = entities.get(i);
+
+            hero_data[i].setText(e.getName() + ": HP: " + e.getCurrentHP() + "/" + e.getMaxHP() + " Mana: " + e.getCurrentMana() + "/" + e.getMaxMana());
+        }
+
+        for (int i = 0; i < 5; i++){
+            Entity e = entities.get(i + 4);
+
+            enemy_data[i].setText(e.getName() + ": HP: " + e.getCurrentHP() + "/" + e.getMaxHP() + " Mana: " + e.getCurrentMana() + "/" + e.getMaxMana());
+        }
+
     }
 
     public static void enableEnd() {
         end_battle_button.setEnabled(true);
     }
 
-    private void startBattle() {
-
-        removeAll();
-        add(new H2("Battle"));
-
-        add(battle_field,
-            battle_interface,
-            end_battle_button,
-            battle_log);
-
-        battle = new Battle();
-
-        for (int i = 0; i < 9; i++){
-            boolean success = battle.add(entities.get(i), Battle.Position.atIndex(i));
-            System.out.println("Add " + entities.get(i) + " success: " + success);
-        }
-
-        battle.start();
-
-        battle.passActive();
-
-    }
+    // TOOLS
 
     public static void setActiveEntity(Entity e){
         active_entity = e;
@@ -182,49 +300,6 @@ public class Arena extends VerticalLayout {
 
     }
 
-    private static void setupBattle(Mission currentMission) {
-
-        ArrayList<Hero> heroes = Guild.getHeroes();
-        ArrayList<Entity> enemies = currentMission.getEnemies();
-
-        ArrayList<Entity> aux = new ArrayList<>(heroes);
-        aux.addAll(enemies);
-
-        for (int i = 0; i < 9; i++){
-            entity_avatars[i].setName(aux.get(i).getName() + "lv. " + aux.get(i).getLevel());
-        }
-
-        entities = aux;
-
-        target_selector.setItems(entities);
-    }
-
-    private static HorizontalLayout createBattleField() {
-
-        HorizontalLayout bf = new HorizontalLayout();
-
-        HorizontalLayout left = new HorizontalLayout();
-        HorizontalLayout right = new HorizontalLayout();
-
-        VerticalLayout left_back = new VerticalLayout();
-        VerticalLayout left_front = new VerticalLayout();
-        VerticalLayout right_back = new VerticalLayout();
-        VerticalLayout right_front = new VerticalLayout();
-
-        left_back.add(entity_avatars[0], entity_avatars[1]);
-        left_front.add(entity_avatars[2], entity_avatars[3]);
-
-        right_back.add(entity_avatars[4], entity_avatars[5], entity_avatars[6]);
-        right_front.add(entity_avatars[7], entity_avatars[8]);
-
-        left.add(left_back, left_front);
-        right.add(right_front, right_back);
-
-        bf.add(left, right);
-
-        return bf;
-    }
-
     public static boolean setAvatarAtPos(Entity e, Battle.Position p){
 
         if (p.onLeft() && e instanceof Creature){
@@ -235,13 +310,19 @@ public class Arena extends VerticalLayout {
 
         int index = p.ordinal();
 
-        entity_avatars[index].setName(e.getName() + "lvl. " + e.getLevel());
+        entity_avatars[index].setName(e.getName());
+
+        if (e instanceof PlaceHolder){
+            entity_avatars[index].setAbbreviation(" ");
+        }
 
         return true;
 
     }
 
     public static void log(String msg){
+
+        battle_log.add(new Paragraph(msg));
 
     }
 }

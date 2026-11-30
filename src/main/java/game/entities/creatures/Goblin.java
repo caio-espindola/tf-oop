@@ -35,4 +35,14 @@ public class Goblin extends Creature {
 
     }
 
+    public Goblin(int max_hp, int max_mana, int defense, int level, int index){
+
+        super(max_hp, max_mana, defense, level);
+
+        this.name = "Glitch Goblin " + index;
+
+        this.addEffect(new Cowardly(-1));
+
+    }
+
 }

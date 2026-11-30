@@ -35,4 +35,14 @@ public class Dragon extends Creature {
 
     }
 
+    public Dragon(int max_hp, int max_mana, int defense, int level, int index){
+
+        super(max_hp, max_mana, defense, level);
+
+        this.name = "Data Dragon " + index;
+
+        this.addEffect(new Fearsome(-1));
+
+    }
+
 }

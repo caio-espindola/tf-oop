@@ -37,4 +37,14 @@ public class Rogue extends Creature {
         this.addEffect(new Thief(-1));
 
     }
+
+    public Rogue(int max_hp, int max_mana, int defense, int level, int index) {
+
+        super(max_hp, max_mana, defense, level);
+
+        this.name = "RAM Rogue " + index;
+
+        this.addEffect(new Thief(-1));
+
+    }
 }

@@ -225,11 +225,14 @@ public class Battle {
 
         if (! (aux instanceof PlaceHolder)){
             heroes[h_pos.ordinal()] = aux;
+            Arena.setAvatarAtPos(aux, h_pos);
         } else {
             heroes[h_pos.ordinal()] = new PlaceHolder();
         }
 
         heroes[p.ordinal()] = h;
+        Arena.setAvatarAtPos(h, p);
+
         return true;
 
     }
@@ -249,11 +252,14 @@ public class Battle {
 
         if (! (aux instanceof PlaceHolder)){
             enemies[c_pos.ordinal() - 4] = aux;
+            Arena.setAvatarAtPos(aux, c_pos);
         } else {
             enemies[c_pos.ordinal() - 4] = new PlaceHolder();
         }
 
         enemies[p.ordinal() - 4] = c;
+        Arena.setAvatarAtPos(c, p);
+
         return true;
 
     }
