@@ -7,10 +7,15 @@ import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.Route;
+import game.levels.Mission;
 
 //Guild chronicles: stats and battle history
 @Route(value = "chronicles", layout = MainLayout.class)
 public class Chronicles extends VerticalLayout {
+
+    public static void log(Mission currentMission, boolean victory) {
+        
+    }
 
     //MOCK: temporary type just to fill the grid, replace with the real battle record
     private record BattleMock(String data, String herois, String missao, String resultado, int turnos) {}

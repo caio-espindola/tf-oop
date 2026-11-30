@@ -194,6 +194,14 @@ public class Guild extends VerticalLayout {
         return new ComponentRenderer<>(HeroDetailLayout::new, HeroDetailLayout::setHero);
     }
 
+    public static void reviveAll() {
+
+        for (Hero h : heroes){
+            h.revive();
+        }
+
+    }
+
     private static class HeroDetailLayout extends HorizontalLayout {
 
         private final VerticalLayout leftPanel = new VerticalLayout();

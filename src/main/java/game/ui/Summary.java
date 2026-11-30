@@ -18,8 +18,9 @@ import java.util.ArrayList;
 @Route(value = "summary", layout = MainLayout.class)
 public class Summary extends VerticalLayout {
 
-    private static ArrayList<Item> rewards = new ArrayList<>();
+    private static ArrayList<Item> rewards = new ArrayList<Item>();
     private static int gold_reward, xp_reward;
+    public static boolean victory;
 
     public Summary() {
         add(new H2("Battle Summary"));
@@ -29,18 +30,38 @@ public class Summary extends VerticalLayout {
         MultiSelectListBox<String> item_summary = new MultiSelectListBox<>();
         item_summary.add(new Paragraph("Items Gained:"));
 
+        if (rewards == null){
+            System.out.println("NULL REWARDS");
+            rewards = new ArrayList<Item>();
+        }
+
         for (Item i : rewards){
             item_summary.add(new Paragraph(i.getName()));
         }
 
-        add(new Button("Voltar ao salão", e -> {
+        Paragraph gold = new Paragraph("Gold Gained: " + gold_reward);
+        Paragraph xp = new Paragraph("XP Gained: " + xp_reward);
+
+        add(summary, gold, xp);
+
+        add(new Button("Return to Guild Hall", e -> {
             applyRewards();
             resetRewards();
+            Guild.reviveAll();
+            Chronicles.log(Arena.current_mission, victory);
             getUI().ifPresent(ui -> ui.navigate(Guild.class));
         }));
     }
 
-    private void resetRewards() {
+    public static void setVictory(boolean victory) {
+        victory = victory;
+
+        if (!victory){
+            resetRewards();
+        }
+    }
+
+    private static void resetRewards() {
 
         rewards = null;
         gold_reward = 0;
