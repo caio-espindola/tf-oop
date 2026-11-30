@@ -2,7 +2,6 @@ package game.ui;
 
 import java.awt.*;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.stream.Stream;
 
 import com.vaadin.flow.component.button.Button;
@@ -21,7 +20,6 @@ import com.vaadin.flow.data.renderer.Renderer;
 import com.vaadin.flow.router.Route;
 import game.entities.Stats;
 import game.entities.heroes.*;
-import game.items.Weapon;
 
 //Guild hall: list the party members and stats
 @Route(value = "guild", layout = MainLayout.class)

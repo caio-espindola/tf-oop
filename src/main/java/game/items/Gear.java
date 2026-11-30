@@ -2,7 +2,6 @@ package game.items;
 
 import game.entities.Stats;
 import game.entities.effects.Effect;
-import game.entities.heroes.Hero;
 
 public abstract class Gear extends Item implements Equippable{
     
@@ -28,4 +27,7 @@ public abstract class Gear extends Item implements Equippable{
         return this.trait;
     }
 
+    public int getRarity() {
+        return this.rarity;
+    }
 }

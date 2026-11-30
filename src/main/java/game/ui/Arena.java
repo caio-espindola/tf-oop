@@ -305,12 +305,12 @@ public class Arena extends VerticalLayout {
         }
     }
 
-    public static boolean setAvatarAtPos(Entity e, Battle.Position p){
+    public static void setAvatarAtPos(Entity e, Battle.Position p){
 
         if (p.onLeft() && e instanceof Creature){
-            return false;
+            return;
         } else if (p.onRight() && e instanceof Hero){
-            return false;
+            return;
         }
 
         int index = p.ordinal();
@@ -322,8 +322,6 @@ public class Arena extends VerticalLayout {
         } else {
             entity_avatars[index].setName(e.getName());
         }
-
-        return true;
 
     }
 

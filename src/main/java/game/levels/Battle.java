@@ -344,9 +344,7 @@ public class Battle {
         } else {
             active_pos += 5;
         }
-
-
-
+        
         if (active_pos > 8){
             passTurn();
         }

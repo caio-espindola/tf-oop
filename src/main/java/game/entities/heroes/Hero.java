@@ -26,8 +26,8 @@ public abstract class Hero extends Entity {
 
         this.setSkill(0, SKILLS(0));
         this.setSkill(1, SKILLS(1));
-        this.setSkill(2, null);
-        this.setSkill(3, null);
+        this.setSkill(2, (level > 1)? SKILLS(2) : null);
+        this.setSkill(3, (level > 2)? SKILLS(3) : null);
 
         this.setStats(STARTING_STATS());
 
@@ -39,6 +39,10 @@ public abstract class Hero extends Entity {
 
     public int getLevelUpsAvailable() {
         return level_up_available;
+    }
+
+    public void setLevelUpsAvailable(int i) {
+        this.level_up_available = i;
     }
 
     public int getXP() {
@@ -124,7 +128,7 @@ public abstract class Hero extends Entity {
 
     }
 
-    private Gear unequip(Gear g){
+    public Gear unequip(Gear g){
 
         Stats h_stats = this.getStats();
 
@@ -172,6 +176,14 @@ public abstract class Hero extends Entity {
 
             this.amulet = g;
 
+        }
+    }
+
+    public Hero clone() {
+        try {
+            return (Hero) super.clone();
+        } catch (CloneNotSupportedException e) {
+            return null;
         }
     }
 }
