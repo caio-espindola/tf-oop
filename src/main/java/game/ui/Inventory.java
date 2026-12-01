@@ -27,7 +27,7 @@ import game.items.Weapon;
 public class Inventory extends VerticalLayout {
 
     private static Grid<Item> grid;
-    private static final ArrayList<Item> itemList = new ArrayList<>();
+    private static ArrayList<Item> itemList = new ArrayList<>();
     private static final int capacity = 10;
     private static int count = 0;
 
@@ -38,6 +38,14 @@ public class Inventory extends VerticalLayout {
         grid = createItemGrid();
         add(grid);
 
+    }
+
+    public static void clear() {
+        itemList = new ArrayList<>();
+    }
+
+    public static ArrayList<Item> getItems(){
+        return itemList;
     }
 
     private static void sellItem(Item i) {

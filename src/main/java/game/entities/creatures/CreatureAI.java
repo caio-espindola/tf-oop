@@ -9,6 +9,6 @@ public abstract class CreatureAI {
     public static void act(Entity e, Battle b){
 
 
-        Arena.log("");
+
     }
 }

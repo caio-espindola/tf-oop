@@ -17,8 +17,6 @@ import game.entities.creatures.Creature;
 import game.entities.creatures.CreatureAI;
 import game.entities.heroes.Hero;
 import game.exceptions.GameException;
-import game.exceptions.InvalidActionException;
-import game.exceptions.NotEnoughManaException;
 import game.levels.Battle;
 import game.levels.Mission;
 
@@ -41,7 +39,7 @@ public class Arena extends VerticalLayout {
 
     public static Avatar[] entity_avatars = new Avatar[9];
     public static ArrayList<Entity> entities;
-    private static Mission current_mission;
+    public static Mission current_mission;
     private static Battle battle;
     private static Entity active_entity;
     private static Paragraph[] hero_data;
@@ -62,16 +60,16 @@ public class Arena extends VerticalLayout {
         confirm_mission_button.setEnabled(false);
         confirm_mission_button.addClickListener(clickEvent -> {
             setupBattle(current_mission);
+            Summary.setRewards(current_mission);
             startBattle();
         });
 
         battle_log.setAriaLabel("Battle Log");
-        battle_log.add("Battle Begins");
+        battle_log.add(new Paragraph("Battle Begins"));
 
         end_battle_button.setText("End Battle");
         end_battle_button.setEnabled(false);
         end_battle_button.addClickListener(e -> {
-            Summary.setRewards(current_mission);
             getUI().ifPresent(ui -> ui.navigate(Summary.class));
         });
 
@@ -185,7 +183,7 @@ public class Arena extends VerticalLayout {
         aux.addAll(enemies);
 
         for (int i = 0; i < 9; i++){
-            entity_avatars[i].setName(aux.get(i).getName());
+            setAvatarAtPos(aux.get(i), Battle.Position.atIndex(i));
         }
 
         entities = aux;
@@ -218,7 +216,7 @@ public class Arena extends VerticalLayout {
 
         battle.start();
 
-        battle.passActive();
+        setActiveEntity(entities.get(0));
 
     }
 
@@ -258,19 +256,28 @@ public class Arena extends VerticalLayout {
         for (int i = 0; i < 4; i++){
             Entity e = entities.get(i);
 
+            if (e instanceof PlaceHolder){
+                continue;
+            }
+
             hero_data[i].setText(e.getName() + ": HP: " + e.getCurrentHP() + "/" + e.getMaxHP() + " Mana: " + e.getCurrentMana() + "/" + e.getMaxMana());
         }
 
         for (int i = 0; i < 5; i++){
             Entity e = entities.get(i + 4);
 
+            if (e instanceof PlaceHolder){
+                continue;
+            }
+
             enemy_data[i].setText(e.getName() + ": HP: " + e.getCurrentHP() + "/" + e.getMaxHP() + " Mana: " + e.getCurrentMana() + "/" + e.getMaxMana());
         }
 
     }
 
-    public static void enableEnd() {
+    public static void enableEnd(boolean victory) {
         end_battle_button.setEnabled(true);
+        Summary.setVictory(victory);
     }
 
     // TOOLS
@@ -280,43 +287,41 @@ public class Arena extends VerticalLayout {
 
         active_entity_text.setText("Active Entity: " + e.getName());
 
-        for (int i = 0; i < 9; i++){
-
-            if (entities.get(i).equals(e)){
-                entity_avatars[i].setColorIndex(2);
+        for (Avatar a : entity_avatars) {
+            if (a.getName().equals(e.getName())) {
+                a.setColorIndex(2);
             } else {
-                entity_avatars[i].setColorIndex(0);
+                a.setColorIndex(0);
             }
+
+            if (e instanceof Creature) {
+                CreatureAI.act(e, battle);
+            } else {
+
+                action_selector.setItems(e.action());
+
+            }
+
         }
-
-        if (e instanceof Creature){
-            CreatureAI.act(e, battle);
-        } else {
-
-            action_selector.setItems(e.action());
-
-        }
-
-
     }
 
-    public static boolean setAvatarAtPos(Entity e, Battle.Position p){
+    public static void setAvatarAtPos(Entity e, Battle.Position p){
 
         if (p.onLeft() && e instanceof Creature){
-            return false;
+            return;
         } else if (p.onRight() && e instanceof Hero){
-            return false;
+            return;
         }
 
         int index = p.ordinal();
 
-        entity_avatars[index].setName(e.getName());
-
         if (e instanceof PlaceHolder){
             entity_avatars[index].setAbbreviation(" ");
+            entity_avatars[index].setName(Battle.Position.atIndex(index).toString());
+            ((PlaceHolder) e).setName(entity_avatars[index].getName());
+        } else {
+            entity_avatars[index].setName(e.getName());
         }
-
-        return true;
 
     }
 

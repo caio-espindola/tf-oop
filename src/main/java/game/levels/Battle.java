@@ -68,6 +68,33 @@ public class Battle {
             return (this == RIGHT_BACK_MID);
         }
 
+        public String toString(){
+            String s = "";
+
+            if (this.onLeft()){
+                s = s.concat("Left ");
+            } else {
+                s = s.concat("Right ");
+            }
+
+            if (this.onFront()){
+                s = s.concat("Front ");
+            } else {
+                s = s.concat("Back ");
+            }
+
+            if (this.onMid()){
+                s = s.concat("Mid");
+            } else if (this.onTop()){
+                s = s.concat("Top");
+            } else {
+                s = s.concat("Bottom");
+
+            }
+
+            return s;
+        }
+
     }
 
     public Battle(){
@@ -128,9 +155,9 @@ public class Battle {
         int i = p.ordinal();
 
         if (i < 4){
-            heroes[i] = new PlaceHolder();
+            heroes[i] = new PlaceHolder(p.toString());
         } else {
-            enemies[i-4] = new PlaceHolder();
+            enemies[i-4] = new PlaceHolder(p.toString());
         }
 
         e.kill();
@@ -149,13 +176,14 @@ public class Battle {
             if (p.ordinal() < 4){
                 this.heroes[p.ordinal()] = e;
                 this.count++;
-            } else if (p.ordinal() >= 4 && p.ordinal() < 9){
+            } else if (p.ordinal() < 9){
                 this.enemies[p.ordinal() - 4] = e;
                 this.count++;
             } else {
                 return false;
             }
 
+            ((PlaceHolder) e).setName(p.toString());
             return true;
 
         } else {
@@ -227,7 +255,8 @@ public class Battle {
             heroes[h_pos.ordinal()] = aux;
             Arena.setAvatarAtPos(aux, h_pos);
         } else {
-            heroes[h_pos.ordinal()] = new PlaceHolder();
+            heroes[h_pos.ordinal()] = new PlaceHolder(h_pos.toString());
+            Arena.setAvatarAtPos(heroes[h_pos.ordinal()], h_pos);
         }
 
         heroes[p.ordinal()] = h;
@@ -254,7 +283,8 @@ public class Battle {
             enemies[c_pos.ordinal() - 4] = aux;
             Arena.setAvatarAtPos(aux, c_pos);
         } else {
-            enemies[c_pos.ordinal() - 4] = new PlaceHolder();
+            enemies[c_pos.ordinal() - 4] = new PlaceHolder(c_pos.toString());
+            Arena.setAvatarAtPos(enemies[c_pos.ordinal() - 4], c_pos);
         }
 
         enemies[p.ordinal() - 4] = c;
@@ -295,22 +325,26 @@ public class Battle {
                     enemy_victory? -1 : 0;
 
         if (victory == 1){
-            end(true);
+            Arena.enableEnd(true);
         } else if (victory == -1){
-            end(false);
+            Arena.enableEnd(false);
         }
     }
 
     private void passTurn(){
 
-        active_pos = 0;
+        active_pos -= 8;
 
     }
 
     public void passActive(){
 
-        active_pos++;
-
+        if ( active_pos < 4){
+            active_pos += 4;
+        } else {
+            active_pos += 5;
+        }
+        
         if (active_pos > 8){
             passTurn();
         }
@@ -348,19 +382,6 @@ public class Battle {
 
         //...
 
-    }
-
-    public void end(boolean victory){
-
-        // calculate xp, gold, etc
-
-        for (Entity e : heroes){
-            e.revive();
-        }
-
-        // revive cleric in case of mahoraga summon
-
-        Arena.enableEnd();
     }
 
 }
