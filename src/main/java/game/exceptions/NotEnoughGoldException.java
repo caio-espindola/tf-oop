@@ -2,7 +2,7 @@ package game.exceptions;
 
 public class NotEnoughGoldException extends Exception {
 
-    public NotEnoughGoldException(String message) {
-        super(message);
+    public NotEnoughGoldException() {
+        super("Not Enough Gold");
     }
 }

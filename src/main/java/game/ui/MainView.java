@@ -267,7 +267,7 @@ public class MainView extends VerticalLayout {
                 Inventory.addToInventory(i);
             }
 
-            Shop.addGold(Shop.getGold() * -1);
+            Shop.removeGold(Shop.getGold());
             Shop.addGold(Integer.parseInt(input.nextLine()));
 
 

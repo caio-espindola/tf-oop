@@ -1,14 +1,343 @@
 package game.entities.creatures;
 
 import game.entities.Entity;
+import game.entities.PlaceHolder;
+import game.entities.actions.Action;
+import game.entities.actions.Move;
+import game.exceptions.InvalidActionException;
+import game.exceptions.InvalidTargetException;
+import game.exceptions.NotEnoughManaException;
+import game.exceptions.OutOfRangeException;
 import game.levels.Battle;
 import game.ui.Arena;
 
 public abstract class CreatureAI {
 
-    public static void act(Entity e, Battle b){
+    public static void act(Entity e, Battle b) throws InvalidTargetException, InvalidActionException, OutOfRangeException, NotEnoughManaException {
 
+        if (e instanceof Goblin){
+            goblin(e, b);
+        } else if (e instanceof Skeleton){
+            skeleton(e, b);
+        } else if (e instanceof Rogue){
+            rogue(e, b);
+        } else if (e instanceof Dragon){
+            dragon(e, b);
+        } else if (e instanceof Lich){
+            lich(e, b);
+        }
 
+    }
 
+    private static void goblin(Entity e, Battle b) throws InvalidTargetException {
+
+        boolean on_front = b.find(e).onFront();
+        boolean low_health = (e.getCurrentHP() / (double) e.getMaxHP()) < 0.5;
+        Action[] actions = e.action().toArray(new Action[0]);
+        Action attack =  actions[1];
+        Action evade = actions[2];
+        double r = Math.random();
+
+        if (on_front && !low_health){
+
+            useOnHeroFront(e, attack, b);
+
+        } else if (on_front && low_health){
+
+            if (r < 0.5){
+                useOnHeroFront(e, attack, b);
+            } else {
+                retreat(e, b);
+            }
+
+        } else if (!on_front && low_health){
+
+            useOnSelf(e, evade);
+
+        } else if (!on_front && !low_health){
+
+            advance(e, b);
+
+        }
+    }
+
+    private static void skeleton(Entity e, Battle b) throws InvalidTargetException {
+
+        boolean on_front = b.find(e).onFront();
+        boolean low_health = (e.getCurrentHP() / (double) e.getMaxHP()) < 0.5;
+        Action[] actions = e.action().toArray(new Action[0]);
+        Action attack =  actions[1];
+        Action block = actions[2];
+        double r = Math.random();
+
+        if (on_front && !low_health){
+
+            useOnHeroFront(e, attack, b);
+
+        } else if (on_front && low_health){
+
+            if (r < 0.7){
+                useOnHeroFront(e, attack, b);
+            } else {
+                retreat(e, b);
+            }
+
+        } else if (!on_front && low_health){
+
+            if (r < 0.8){
+                useOnSelf(e, block);
+            } else {
+                advance(e, b);
+            }
+
+        } else if (!on_front && !low_health){
+
+            advance(e, b);
+
+        }
+
+    }
+
+    private static void rogue(Entity e, Battle b) throws InvalidTargetException {
+
+        boolean on_front = b.find(e).onFront();
+        boolean low_health = (e.getCurrentHP() / (double) e.getMaxHP()) < 0.5;
+        Action[] actions = e.action().toArray(new Action[0]);
+        Action attack =  actions[1];
+        Action evade = actions[2];
+        Action feint = actions[3];
+        double r = Math.random();
+
+        if (on_front && !low_health){
+
+            if (r < 0.7){
+                useOnHeroFront(e, attack, b);
+            } else {
+                useOnSelf(e, feint);
+            }
+
+        } else if (on_front && low_health){
+
+            if (r < 0.4){
+                useOnHeroFront(e, attack, b);
+            } else if (r < 0.6){
+                useOnSelf(e, feint);
+            } else {
+                retreat(e, b);
+            }
+
+        } else if (!on_front && low_health){
+
+            if (r < 0.8){
+                useOnSelf(e, evade);
+            } else {
+                advance(e, b);
+            }
+
+        } else if (!on_front && !low_health){
+
+            advance(e, b);
+
+        }
+
+    }
+
+    private static void dragon(Entity e, Battle b) throws InvalidTargetException {
+
+        boolean on_front = b.find(e).onFront();
+        boolean low_health = (e.getCurrentHP() / (double) e.getMaxHP()) < 0.2;
+        Action[] actions = e.action().toArray(new Action[0]);
+        Action attack =  actions[1];
+        Action wind = actions[2];
+        Action fire = actions[3];
+        double r = Math.random();
+        int mana = e.getCurrentMana();
+
+        if (on_front && !low_health){
+
+            if (r < 0.1 && mana >= 45){
+                useOnHeroFront(e, fire, b);
+            } else if (r < 0.3 && mana > 25){
+                useOnHeroFront(e, wind, b);
+            } else {
+                useOnHeroFront(e, attack, b);
+            }
+
+        } else if (on_front && low_health){
+
+            if (r < 0.4 && mana >= 45){
+                useOnHeroFront(e, fire, b);
+            } else if (r < 0.8){
+                useOnHeroFront(e, attack, b);
+            } else {
+                retreat(e, b);
+            }
+
+        } else if (!on_front && low_health){
+
+            if (mana >= 25){
+                useOnHeroFront(e, wind, b);
+            } else if (r < 0.7){
+                advance(e, b);
+            } else {
+                skipTurn(e, b);
+            }
+
+        } else if (!on_front && !low_health){
+
+            advance(e, b);
+
+        }
+    }
+
+    private static void lich(Entity e, Battle b) throws InvalidTargetException {
+
+        boolean on_front = b.find(e).onFront();
+        boolean low_health = (e.getCurrentHP() / (double) e.getMaxHP()) < 0.3;
+        Action[] actions = e.action().toArray(new Action[0]);
+        Action attack =  actions[1];
+        Action raise = actions[2];
+        Action steal = actions[3];
+        Action kill = actions[4];
+        double r = Math.random();
+        int mana = e.getCurrentMana();
+
+        if (on_front && !low_health){
+
+            if (r < 0.5){
+                retreat(e, b);
+            } else if (mana > 100 && r > 0.8){
+                useOnHeroFront(e, kill, b); // add try-catch
+            } else {
+                useOnHeroFront(e, attack, b);
+            }
+
+        } else if (on_front && low_health){
+
+            if (mana > 50){
+                useOnHeroBack(e, kill, b); // add try-catch
+            } else if (mana > 30){
+                useOnHeroFront(e, steal, b);
+            } else {
+                retreat(e, b);
+            }
+
+        } else if (!on_front && low_health){
+
+            if (mana > 50){
+                useOnHeroFront(e, kill, b); // add try-catch
+            } else if (mana > 30 && r < 0.6){
+                useOnHeroFront(e, steal, b);
+            } else if (mana > 30){
+                useOnRandomEmpty(e, raise, b);
+            } else {
+                skipTurn(e, b);
+            }
+
+        } else if (!on_front && !low_health){
+
+            if (mana > 100){
+                useOnRandomEmpty(e, raise, b);
+            } else {
+                advance(e, b);
+            }
+
+        }
+    }
+
+    private static void skipTurn(Entity e, Battle b) throws InvalidTargetException {
+        new Move().act(b, e, e);
+    }
+
+    private static void retreat(Entity e, Battle b) throws InvalidTargetException {
+
+        double r = Math.random();
+
+        Entity[] aux = creaturesOnBack(b);
+
+        if (r < 0.33){
+            new Move().act(b, e, aux[0]);
+        } else if (r < 0.66){
+            new Move().act(b, e, aux[1]);
+        } else {
+            new Move().act(b, e, aux[2]);
+        }
+    }
+
+    private static void advance(Entity e, Battle b) throws InvalidTargetException {
+
+        double r = Math.random();
+
+        Entity[] aux = creaturesOnFront(b);
+
+        if (r < 0.5){
+            new Move().act(b, e, aux[0]);
+        } else {
+            new Move().act(b, e, aux[1]);
+        }
+    }
+
+    private static void useOnHeroFront(Entity e, Action a, Battle b){
+
+        if (r <= 0.5 && !(heroes_on_front[0] instanceof PlaceHolder)){
+
+            actions[1].act(b, e, heroes_on_front[0]); // attack
+
+        } else if (r > 0.5 && !(heroes_on_front[1] instanceof PlaceHolder)){
+
+            actions[1].act(b, e, heroes_on_front[1]); // attack
+
+        } else {
+            skipTurn(e, b);
+        }
+
+    }
+
+    private static void useOnHeroBack(Entity e, Action a, Battle b){
+
+    }
+
+    private static void useOnCreatureFront(Entity e, Action a, Battle b){
+
+    }
+
+    private static void useOnCreatureBack(Entity e, Action a, Battle b){
+
+    }
+
+    private static void useOnSelf(Entity e, Action a){
+
+    }
+
+    private static void useOnRandomEmpty(Entity e, Action a, Battle b){
+
+    }
+
+    private static Entity[] heroesOnFront(Battle b){
+        Entity[] aux = new Entity[2];
+
+        aux[0] = b.getFromPosition(Battle.Position.LEFT_FRONT_TOP);
+        aux[1] = b.getFromPosition(Battle.Position.LEFT_FRONT_BOTTOM);
+
+        return aux;
+    }
+
+    private static Entity[] creaturesOnFront(Battle b) {
+        Entity[] aux = new Entity[2];
+
+        aux[0] = b.getFromPosition(Battle.Position.RIGHT_FRONT_TOP);
+        aux[1] = b.getFromPosition(Battle.Position.RIGHT_FRONT_BOTTOM);
+
+        return aux;
+    }
+
+    private static Entity[] creaturesOnBack(Battle b) {
+        Entity[] aux = new Entity[3];
+
+        aux[0] = b.getFromPosition(Battle.Position.RIGHT_BACK_TOP);
+        aux[1] = b.getFromPosition(Battle.Position.RIGHT_BACK_MID);
+        aux[2] = b.getFromPosition(Battle.Position.RIGHT_BACK_BOTTOM);
+
+        return aux;
     }
 }
