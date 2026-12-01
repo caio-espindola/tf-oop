@@ -28,3 +28,6 @@ replay_pid*
 
 # Vaadin generated stuff
 frontend/generated/*
+
+# Game savefiles
+*.sv

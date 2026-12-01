@@ -2,15 +2,21 @@ package game.items;
 
 import game.entities.Stats;
 import game.entities.effects.Effect;
-import game.entities.heroes.Hero;
-import game.exceptions.InventoryFullException;
 
 public class Weapon extends Gear {
 
-    public Weapon(String name, int value, Stats bonuses, int rarity, Effect trait){
+    public Weapon(String name, int value, Stats bonuses, int rarity){
 
-        super(name, value, bonuses, rarity, trait);
+        super(name, value, bonuses, rarity);
 
+    }
+
+    public Gear clone() {
+
+        Weapon clone = new Weapon(this.getName(), this.getValue(), this.getBonuses(), this.getRarity());
+        clone.description = this.description;
+
+        return clone;
     }
 
     public String getType() {

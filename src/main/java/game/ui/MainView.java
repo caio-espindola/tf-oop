@@ -9,6 +9,9 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.Route;
 import game.entities.Stats;
 import game.entities.effects.Effect;
+import game.entities.effects.PotionEffect;
+import game.entities.effects.RegenHealth;
+import game.entities.effects.RegenMana;
 import game.entities.heroes.*;
 import game.exceptions.InventoryFullException;
 import game.exceptions.PersistenceException;
@@ -18,6 +21,8 @@ import game.levels.Mission;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileWriter;
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Scanner;
 
 
@@ -42,6 +47,9 @@ public class MainView extends VerticalLayout {
         Hero[] heroes = new Hero[4];
         Chronicles.BattleResult[] history = Chronicles.getHistory().toArray(new Chronicles.BattleResult[0]);
         Item[] items = Inventory.getItems().toArray(new Item[0]);
+        ArrayList<Item> item_save = Inventory.getItems();
+
+        Inventory.clear();
 
         for (int i = 0; i < 4; i++){
 
@@ -49,15 +57,20 @@ public class MainView extends VerticalLayout {
 
         }
 
-        try (FileWriter save = new FileWriter("../../../../../gamedata/data.sv")){
+        try {
+            File save = new File("gamedata/data.sv");
+            save.createNewFile(); // creates a new savefile if one doesn't exist already
+        } catch (IOException ignored) {}
 
-            save.write("heroes");
+        try (FileWriter save = new FileWriter("gamedata/data.sv")){
+
+            save.write("heroes\n");
 
             for (Hero h : heroes){
 
-                Weapon w = (Weapon) h.unequip(new Weapon(null, 0, null, 0, null));
-                Armor a = (Armor) h.unequip(new Armor(null, 0, null, 0, null));
-                Amulet m = (Amulet) h.unequip(new Amulet(null, 0, null, 0, null));
+                Weapon w = (Weapon) h.unequip(h.getAllGear()[0]);
+                Armor a = (Armor) h.unequip(h.getAllGear()[1]);
+                Amulet m = (Amulet) h.unequip(h.getAllGear()[2]);
                 Gear[] gear = {w, a, m};
 
                 Stats s = h.getStats();
@@ -72,35 +85,35 @@ public class MainView extends VerticalLayout {
                             + s.getSTR() + ";"
                             + s.getDEX() + ";"
                             + s.getINT() + ";"
-                            + s.getPIE()
+                            + s.getPIE() + "\n"
                             );
 
                 for (int i = 0; i < 3; i++){
-                    save.write(gear[i].getName() + ";"
+                    save.write(gear[i].getType() + ";"
+                            + gear[i].getName() + ";"
                             + gear[i].description  + ";"
                             + gear[i].getValue() + ";"
                             + gear[i].getBonuses().getSTR() + ";"
                             + gear[i].getBonuses().getDEX() + ";"
                             + gear[i].getBonuses().getINT() + ";"
                             + gear[i].getBonuses().getPIE() + ";"
-                            + gear[i].getRarity() + ";"
-                            + gear[i].getTrait().getName()
+                            + gear[i].getRarity() + "\n"
                     );
                 }
             }
 
-            save.write("history");
+            save.write("history\n");
 
             for (Chronicles.BattleResult b : history){
 
                 save.write(b.getName() + ";"
                             + b.getResult() + ";"
                             + b.getEnemyCount() + ";"
-                            + b.getEnemyAvgLvl()
+                            + b.getEnemyAvgLvl() + "\n"
                 );
             }
 
-            save.write("inventory");
+            save.write("inventory\n");
 
             for (Item i : items){
 
@@ -114,17 +127,25 @@ public class MainView extends VerticalLayout {
                             + ((Gear) i).getBonuses().getDEX() + ";"
                             + ((Gear) i).getBonuses().getINT() + ";"
                             + ((Gear) i).getBonuses().getPIE() + ";"
-                            + ((Gear) i).getRarity() + ";"
-                            + ((Gear) i).getTrait().getName()
+                            + ((Gear) i).getRarity() + "\n"
                     );
 
                 } else if (i instanceof Potion){
 
+                    save.write(i.getType() + ";"
+                                + i.getName() + ";"
+                                + i.description + ";"
+                                + i.getValue() + ";"
+                                + ((Potion) i).getEffect().getName() + ";"
+                                + ((Potion) i).getEffect().getDuration() + ";"
+                                + ((PotionEffect) ((Potion) i).getEffect()).getPower() + "\n"
+                    );
+
                 }
             }
 
-            save.write("gold");
-            save.write(Shop.getGold());
+            save.write("gold\n");
+            save.write(Shop.getGold() + "\n");
 
             Notification notif = Notification.show("Game saved successfully");
             notif.setPosition(Notification.Position.MIDDLE);
@@ -137,11 +158,13 @@ public class MainView extends VerticalLayout {
 
         }
 
+        Inventory.addAll(item_save);
+
     }
 
     private static void loadGame(){
 
-        File save = new File("../../../../../gamedata/data.sv");
+        File save = new File("gamedata/data.sv");
 
         Hero[] heroes = new Hero[4];
 
@@ -163,9 +186,10 @@ public class MainView extends VerticalLayout {
             aux = new Stats(Integer.parseInt(l_tok[7]), Integer.parseInt(l_tok[8]), Integer.parseInt(l_tok[9]), Integer.parseInt(l_tok[10]));
             heroes[0].setLevelUpsAvailable(Integer.parseInt(l_tok[2]));
             heroes[0].addXP(Integer.parseInt(l_tok[3]));
+            heroes[0].setStats(aux);
 
             gear = parseGear(input.nextLine(), input.nextLine(), input.nextLine());
-            for (int i = 0; i < 3; i++){heroes[0].equip(gear[i]);}
+            for (int i = 0; i < 3; i++){heroes[0].equip(gear[i], true);}
 
             // ARCHER
 
@@ -175,9 +199,10 @@ public class MainView extends VerticalLayout {
             aux = new Stats(Integer.parseInt(l_tok[7]), Integer.parseInt(l_tok[8]), Integer.parseInt(l_tok[9]), Integer.parseInt(l_tok[10]));
             heroes[1].setLevelUpsAvailable(Integer.parseInt(l_tok[2]));
             heroes[1].addXP(Integer.parseInt(l_tok[3]));
+            heroes[1].setStats(aux);
 
             gear = parseGear(input.nextLine(), input.nextLine(), input.nextLine());
-            for (int i = 0; i < 3; i++){heroes[1].equip(gear[i]);}
+            for (int i = 0; i < 3; i++){heroes[1].equip(gear[i], true);}
 
             // MAGE
 
@@ -187,11 +212,10 @@ public class MainView extends VerticalLayout {
             aux = new Stats(Integer.parseInt(l_tok[7]), Integer.parseInt(l_tok[8]), Integer.parseInt(l_tok[9]), Integer.parseInt(l_tok[10]));
             heroes[2].setLevelUpsAvailable(Integer.parseInt(l_tok[2]));
             heroes[2].addXP(Integer.parseInt(l_tok[3]));
+            heroes[2].setStats(aux);
 
             gear = parseGear(input.nextLine(), input.nextLine(), input.nextLine());
-            for (int i = 0; i < 3; i++){heroes[2].equip(gear[i]);}
-
-            Inventory.clear();
+            for (int i = 0; i < 3; i++){heroes[2].equip(gear[i], true);}
 
             // CLERIC
 
@@ -201,11 +225,12 @@ public class MainView extends VerticalLayout {
             aux = new Stats(Integer.parseInt(l_tok[7]), Integer.parseInt(l_tok[8]), Integer.parseInt(l_tok[9]), Integer.parseInt(l_tok[10]));
             heroes[3].setLevelUpsAvailable(Integer.parseInt(l_tok[2]));
             heroes[3].addXP(Integer.parseInt(l_tok[3]));
+            heroes[3].setStats(aux);
 
             gear = parseGear(input.nextLine(), input.nextLine(), input.nextLine());
-            for (int i = 0; i < 3; i++){heroes[3].equip(gear[i]);}
+            for (int i = 0; i < 3; i++){heroes[3].equip(gear[i], true);}
 
-            Inventory.clear();
+            Guild.setHeroes(heroes);
 
             // HISTORY
 
@@ -215,31 +240,36 @@ public class MainView extends VerticalLayout {
 
             String line = " ";
 
-            while (! line.equals("inventory")){
+            while (true){
                 line = input.nextLine();
+
+                if (line.equals("inventory")){
+                    break;
+                }
 
                 l_tok = line.split("[;]");
 
-                Chronicles.BattleResult br = new Chronicles.BattleResult(l_tok[0], l_tok[1], Integer.parseInt(l_tok[2]), Integer.parseInt(l_tok[3]));
+                Chronicles.BattleResult br = new Chronicles.BattleResult(l_tok[0], l_tok[1], Integer.parseInt(l_tok[2]), Double.parseDouble(l_tok[3]));
 
                 Chronicles.log(br);
             }
 
             // INVENTORY
 
-            while (! line.equals("gold")){
+            while (true){
                 line = input.nextLine();
+
+                if (line.equals("gold")){
+                    break;
+                }
 
                 Item i = parseItem(line);
                 Inventory.addToInventory(i);
             }
 
+            Shop.addGold(Shop.getGold() * -1);
             Shop.addGold(Integer.parseInt(input.nextLine()));
 
-
-        } catch (PersistenceException e) {
-
-            throw new RuntimeException(e);
 
         } catch (InventoryFullException e){
 
@@ -260,43 +290,53 @@ public class MainView extends VerticalLayout {
         String[] l_tok = line.split("[;]");
 
         Item i = null;
-        Effect e;
         Stats s;
 
         if (l_tok[0].equals("Weapon")){
 
             s = new Stats(Integer.parseInt(l_tok[4]), Integer.parseInt(l_tok[5]), Integer.parseInt(l_tok[6]), Integer.parseInt(l_tok[7]));
-            e = parseEffect(l_tok[9]);
-            i = new Weapon(l_tok[1], Integer.parseInt(l_tok[3]), s, Integer.parseInt(l_tok[8]), e);
+            i = new Weapon(l_tok[1], Integer.parseInt(l_tok[3]), s, Integer.parseInt(l_tok[8]));
             i.description = l_tok[2];
 
         } else if (l_tok[0].equals("Armor")){
 
             s = new Stats(Integer.parseInt(l_tok[4]), Integer.parseInt(l_tok[5]), Integer.parseInt(l_tok[6]), Integer.parseInt(l_tok[7]));
-            e = parseEffect(l_tok[9]);
-            i = new Armor(l_tok[1], Integer.parseInt(l_tok[3]), s, Integer.parseInt(l_tok[8]), e);
+            i = new Armor(l_tok[1], Integer.parseInt(l_tok[3]), s, Integer.parseInt(l_tok[8]));
             i.description = l_tok[2];
 
         } else if (l_tok[0].equals("Amulet")){
 
             s = new Stats(Integer.parseInt(l_tok[4]), Integer.parseInt(l_tok[5]), Integer.parseInt(l_tok[6]), Integer.parseInt(l_tok[7]));
-            e = parseEffect(l_tok[9]);
-            i = new Amulet(l_tok[1], Integer.parseInt(l_tok[3]), s, Integer.parseInt(l_tok[8]), e);
+            i = new Amulet(l_tok[1], Integer.parseInt(l_tok[3]), s, Integer.parseInt(l_tok[8]));
             i.description = l_tok[2];
 
-        } else {
+        } else if (l_tok[0].equals("Potion")){
 
-            i =
+            PotionEffect e = parseEffect(l_tok);
+            i = new Potion(l_tok[1], Integer.parseInt(l_tok[3]), e);
+            i.description = l_tok[2];
 
         }
 
         return i;
     }
 
-    private static Effect parseEffect(String s) {
+    private static PotionEffect parseEffect(String[] s){
 
-        // five bazillion parameter switch case
+        String name = s[1];
+        PotionEffect pe = null;
 
+        if (name.equals("Regenerate Health")){
+
+            pe = new RegenHealth(Integer.parseInt(s[5]), Integer.parseInt(s[6]));
+
+        } else if (name.equals("Regenerate Mana")){
+
+            pe = new RegenMana(Integer.parseInt(s[5]), Integer.parseInt(s[6]));
+
+        }
+
+        return pe;
     }
 
     private static Gear[] parseGear(String s, String s1, String s2) {

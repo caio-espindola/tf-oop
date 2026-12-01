@@ -32,9 +32,9 @@ public class Shop extends VerticalLayout {
     private static void initializeStock(){
         if(!stock.isEmpty()) return;
 
-        stock.add(new Weapon("Steel Sword", 80, new Stats(30, 10, 0, 0), 1, null));
-        stock.add(new Armor("Chainmail Armor", 40, new Stats(15,15,0,0) , 1, null));
-        stock.add(new Amulet("Ruby Amulet", 100, new Stats(0,0,20,20), 2, null ));
+        stock.add(new Weapon("Steel Sword", 80, new Stats(30, 10, 0, 0), 1));
+        stock.add(new Armor("Chainmail Armor", 40, new Stats(15,15,0,0) , 1));
+        stock.add(new Amulet("Ruby Amulet", 100, new Stats(0,0,20,20), 2));
         //gold price needs to be discussed depending how much of it is gaind after victory/loss in battles
     }
 

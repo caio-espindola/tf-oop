@@ -70,6 +70,12 @@ public class Inventory extends VerticalLayout {
         itemList.add(item);
     }
 
+    public static void addAll(ArrayList<Item> items) {
+        for (Item i : items){
+            addToInventory(i);
+        }
+    }
+
     public static void removeFromInventory(Item item){
         itemList.remove(item);
         grid.setItems(itemList);

@@ -106,16 +106,15 @@ public abstract class Hero extends Entity {
         return new Gear[]{this.weapon, this.armor, this.amulet};
     }
 
-    public void equip(Gear e) throws InventoryFullException {
+    public void equip(Gear e, boolean discard) throws InventoryFullException {
 
         Gear aux = this.getGear(e);
 
-        if (aux == null){
-            this.setGear(e);
-        } else {
+        if (aux != null && !discard){
             Inventory.addToInventory(this.unequip(aux));
-            this.setGear(e);
         }
+
+        this.setGear(e);
 
         Stats h_stats = this.getStats();
 
@@ -124,8 +123,10 @@ public abstract class Hero extends Entity {
         h_stats.setINT(h_stats.getINT() + e.getBonuses().getINT());
         h_stats.setPIE(h_stats.getPIE() + e.getBonuses().getPIE());
 
-        this.addEffect(e.getTrait());
+    }
 
+    public void equip(Gear e){
+        this.equip(e, false);
     }
 
     public Gear unequip(Gear g){
@@ -136,8 +137,6 @@ public abstract class Hero extends Entity {
         h_stats.setDEX(h_stats.getDEX() - g.getBonuses().getDEX());
         h_stats.setINT(h_stats.getINT() - g.getBonuses().getINT());
         h_stats.setPIE(h_stats.getPIE() - g.getBonuses().getPIE());
-
-        this.removeEffect(g.getTrait());
 
         return this.getGear(g);
     }
@@ -179,11 +178,5 @@ public abstract class Hero extends Entity {
         }
     }
 
-    public Hero clone() {
-        try {
-            return (Hero) super.clone();
-        } catch (CloneNotSupportedException e) {
-            return null;
-        }
-    }
+    public abstract Hero clone();
 }

@@ -1,3 +1,4 @@
+/home/caioperschespindola/projects/tf-oop/src/main/java/game/entities/effects/RegenMana.java
 /home/caioperschespindola/projects/tf-oop/src/main/java/game/items/Equippable.java
 /home/caioperschespindola/projects/tf-oop/src/main/java/game/entities/heroes/Mage.java
 /home/caioperschespindola/projects/tf-oop/src/main/java/game/entities/heroes/Warrior.java
@@ -11,6 +12,7 @@
 /home/caioperschespindola/projects/tf-oop/src/main/java/game/entities/actions/DirectAction.java
 /home/caioperschespindola/projects/tf-oop/src/main/java/game/ui/App.java
 /home/caioperschespindola/projects/tf-oop/src/main/java/game/exceptions/OutOfRangeException.java
+/home/caioperschespindola/projects/tf-oop/src/main/java/game/entities/effects/RegenHealth.java
 /home/caioperschespindola/projects/tf-oop/src/main/java/game/entities/actions/RaiseDead.java
 /home/caioperschespindola/projects/tf-oop/src/main/java/game/levels/Mission.java
 /home/caioperschespindola/projects/tf-oop/src/main/java/game/entities/effects/Parrying.java
@@ -35,6 +37,7 @@
 /home/caioperschespindola/projects/tf-oop/src/main/java/game/exceptions/NotEnoughManaException.java
 /home/caioperschespindola/projects/tf-oop/src/main/java/game/entities/actions/FurubeYuraYura.java
 /home/caioperschespindola/projects/tf-oop/src/main/java/game/entities/actions/Attack.java
+/home/caioperschespindola/projects/tf-oop/src/main/java/game/entities/effects/PotionEffect.java
 /home/caioperschespindola/projects/tf-oop/src/main/java/game/entities/effects/MachineLearning.java
 /home/caioperschespindola/projects/tf-oop/src/main/java/game/entities/Stats.java
 /home/caioperschespindola/projects/tf-oop/src/main/java/game/entities/effects/Fearsome.java
@@ -68,7 +71,6 @@
 /home/caioperschespindola/projects/tf-oop/src/main/java/game/entities/actions/Murasaki.java
 /home/caioperschespindola/projects/tf-oop/src/main/java/game/items/Consumable.java
 /home/caioperschespindola/projects/tf-oop/src/main/java/game/entities/actions/MageShield.java
-/home/caioperschespindola/projects/tf-oop/src/main/java/game/items/Inventory.java
 /home/caioperschespindola/projects/tf-oop/src/main/java/game/ui/Summary.java
 /home/caioperschespindola/projects/tf-oop/src/main/java/game/entities/actions/Wind.java
 /home/caioperschespindola/projects/tf-oop/src/main/java/game/ui/Chronicles.java

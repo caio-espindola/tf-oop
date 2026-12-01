@@ -2,13 +2,14 @@ package game.items;
 
 import game.entities.Entity;
 import game.entities.effects.Effect;
+import game.entities.effects.PotionEffect;
 import game.ui.Inventory;
 
-public abstract class Potion extends Item implements Consumable {
+public class Potion extends Item implements Consumable {
 
-    protected Effect effect;
+    protected PotionEffect effect;
 
-    public Potion(String name, int value, Effect effect){
+    public Potion(String name, int value, PotionEffect effect){
 
         super(name, value);
 
@@ -20,11 +21,15 @@ public abstract class Potion extends Item implements Consumable {
         return "Potion";
     }
 
-    public void consume(Entity e, Inventory inv){
+    public void consume(Entity e){
 
         e.addEffect(this.effect);
-        inv.removeFromInventory(this);
+        Inventory.removeFromInventory(this);
 
+    }
+
+    public Effect getEffect(){
+        return this.effect;
     }
 
 }

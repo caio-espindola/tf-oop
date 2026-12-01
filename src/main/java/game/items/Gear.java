@@ -7,15 +7,13 @@ public abstract class Gear extends Item implements Equippable{
     
     protected Stats bonuses;
     protected int rarity;
-    protected Effect trait;
 
-    public Gear(String name, int value, Stats bonuses, int rarity, Effect trait){
+    public Gear(String name, int value, Stats bonuses, int rarity){
 
         super(name, value);
 
         this.bonuses = bonuses;
         this.rarity = rarity;
-        this.trait = trait;
 
     }
 
@@ -23,11 +21,9 @@ public abstract class Gear extends Item implements Equippable{
         return this.bonuses;
     }
 
-    public Effect getTrait(){
-        return this.trait;
-    }
-
     public int getRarity() {
         return this.rarity;
     }
+
+    public abstract Gear clone();
 }

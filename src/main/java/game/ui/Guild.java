@@ -2,6 +2,7 @@ package game.ui;
 
 import java.awt.*;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.stream.Stream;
 
 import com.vaadin.flow.component.button.Button;
@@ -46,6 +47,22 @@ public class Guild extends VerticalLayout {
 
     public static ArrayList<Hero> getHeroes(){
         return heroes;
+    }
+
+    public static void reviveAll() {
+
+        for (Hero h : heroes){
+            h.revive();
+        }
+
+    }
+
+    public static void setHeroes(Hero[] h) {
+        heroes = new ArrayList<>(List.of(h));
+        System.out.println("HEROES SET IN GUILD:");
+        for (Hero e : h){
+            System.out.println(e.getName());
+        }
     }
 
     private static void initializeHeroes(){
@@ -190,14 +207,6 @@ public class Guild extends VerticalLayout {
 
     private static ComponentRenderer<HeroDetailLayout, Hero> heroDetailsRenderer() {
         return new ComponentRenderer<>(HeroDetailLayout::new, HeroDetailLayout::setHero);
-    }
-
-    public static void reviveAll() {
-
-        for (Hero h : heroes){
-            h.revive();
-        }
-
     }
 
     private static class HeroDetailLayout extends HorizontalLayout {
