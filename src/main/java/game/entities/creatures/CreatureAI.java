@@ -277,40 +277,100 @@ public abstract class CreatureAI {
         }
     }
 
-    private static void useOnHeroFront(Entity e, Action a, Battle b){
+    private static boolean useOnHeroFront(Entity e, Action a, Battle b) throws InvalidTargetException, InvalidActionException, OutOfRangeException, NotEnoughManaException {
 
-        if (r <= 0.5 && !(heroes_on_front[0] instanceof PlaceHolder)){
+        Entity[] aux = new Entity[2];
+        aux[0] = b.getFromPosition(Battle.Position.LEFT_FRONT_TOP);
+        aux[1] = b.getFromPosition(Battle.Position.LEFT_FRONT_BOTTOM);
 
-            actions[1].act(b, e, heroes_on_front[0]); // attack
+        double r = Math.random();
 
-        } else if (r > 0.5 && !(heroes_on_front[1] instanceof PlaceHolder)){
-
-            actions[1].act(b, e, heroes_on_front[1]); // attack
-
+        if (r <= 0.5 && !(aux[0] instanceof PlaceHolder)){
+            a.act(b, e, aux[0]);
+        } else if (r > 0.5 && !(aux[1] instanceof PlaceHolder)) {
+            a.act(b, e, aux[1]);
         } else {
-            skipTurn(e, b);
+            return false;
         }
 
-    }
-
-    private static void useOnHeroBack(Entity e, Action a, Battle b){
+        return true;
 
     }
 
-    private static void useOnCreatureFront(Entity e, Action a, Battle b){
+    private static boolean useOnHeroBack(Entity e, Action a, Battle b) throws InvalidTargetException, InvalidActionException, OutOfRangeException, NotEnoughManaException {
 
+        Entity[] aux = new Entity[2];
+        aux[0] = b.getFromPosition(Battle.Position.LEFT_BACK_TOP);
+        aux[1] = b.getFromPosition(Battle.Position.LEFT_BACK_BOTTOM);
+
+        double r = Math.random();
+
+        if (r <= 0.5 && !(aux[0] instanceof PlaceHolder)){
+            a.act(b, e, aux[0]);
+        } else if (r > 0.5 && !(aux[1] instanceof PlaceHolder)) {
+            a.act(b, e, aux[1]);
+        } else {
+            return false;
+        }
+
+        return true;
     }
 
-    private static void useOnCreatureBack(Entity e, Action a, Battle b){
+    private static boolean useOnCreatureFront(Entity e, Action a, Battle b) throws InvalidTargetException, InvalidActionException, OutOfRangeException, NotEnoughManaException {
 
+        Entity[] aux = new Entity[2];
+        aux[0] = b.getFromPosition(Battle.Position.RIGHT_FRONT_TOP);
+        aux[1] = b.getFromPosition(Battle.Position.RIGHT_FRONT_BOTTOM);
+
+        double r = Math.random();
+
+        if (r <= 0.5 && !(aux[0] instanceof PlaceHolder)){
+            a.act(b, e, aux[0]);
+        } else if (r > 0.5 && !(aux[1] instanceof PlaceHolder)) {
+            a.act(b, e, aux[1]);
+        } else {
+            return false;
+        }
+
+        return true;
     }
 
-    private static void useOnSelf(Entity e, Action a){
+    private static boolean useOnCreatureBack(Entity e, Action a, Battle b) throws InvalidTargetException, InvalidActionException, OutOfRangeException, NotEnoughManaException {
 
+        Entity[] aux = new Entity[3];
+        aux[0] = b.getFromPosition(Battle.Position.RIGHT_BACK_TOP);
+        aux[1] = b.getFromPosition(Battle.Position.RIGHT_BACK_MID);
+        aux[2] = b.getFromPosition(Battle.Position.RIGHT_BACK_BOTTOM);
+
+        double r = Math.random();
+
+        if (r <= 0.33 && !(aux[0] instanceof PlaceHolder)){
+            a.act(b, e, aux[0]);
+        } else if (r < 0.66 && !(aux[1] instanceof PlaceHolder)) {
+            a.act(b, e, aux[1]);
+        } else if (!(aux[2] instanceof PlaceHolder)){
+            a.act(b, e, aux[2]);
+        } else {
+            return false;
+        }
+
+        return true;
     }
 
-    private static void useOnRandomEmpty(Entity e, Action a, Battle b){
+    private static void useOnSelf(Entity e, Action a, Battle b) throws InvalidTargetException, InvalidActionException, OutOfRangeException, NotEnoughManaException {
 
+        a.act(b, e, e);
+    }
+
+    private static boolean useOnRandomEmpty(Entity e, Action a, Battle b){
+
+        Entity[] aux = b.getEnemies();
+        double r = Math.random();
+        double f = 1 / (double) aux.length;
+
+        for (int i = 1; i < ){
+
+        }
     }
 
     private static Entity[] heroesOnFront(Battle b){
