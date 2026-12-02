@@ -29,7 +29,7 @@ public abstract class CreatureAI {
 
     }
 
-    private static void goblin(Entity e, Battle b) throws InvalidTargetException {
+    private static void goblin(Entity e, Battle b) throws InvalidTargetException, InvalidActionException, OutOfRangeException, NotEnoughManaException {
 
         boolean on_front = b.find(e).onFront();
         boolean low_health = (e.getCurrentHP() / (double) e.getMaxHP()) < 0.5;
@@ -52,7 +52,7 @@ public abstract class CreatureAI {
 
         } else if (!on_front && low_health){
 
-            useOnSelf(e, evade);
+            useOnSelf(e, evade, b);
 
         } else if (!on_front && !low_health){
 
@@ -61,7 +61,7 @@ public abstract class CreatureAI {
         }
     }
 
-    private static void skeleton(Entity e, Battle b) throws InvalidTargetException {
+    private static void skeleton(Entity e, Battle b) throws InvalidTargetException, InvalidActionException, OutOfRangeException, NotEnoughManaException {
 
         boolean on_front = b.find(e).onFront();
         boolean low_health = (e.getCurrentHP() / (double) e.getMaxHP()) < 0.5;
@@ -85,7 +85,7 @@ public abstract class CreatureAI {
         } else if (!on_front && low_health){
 
             if (r < 0.8){
-                useOnSelf(e, block);
+                useOnSelf(e, block, b);
             } else {
                 advance(e, b);
             }
@@ -98,7 +98,7 @@ public abstract class CreatureAI {
 
     }
 
-    private static void rogue(Entity e, Battle b) throws InvalidTargetException {
+    private static void rogue(Entity e, Battle b) throws InvalidTargetException, InvalidActionException, OutOfRangeException, NotEnoughManaException {
 
         boolean on_front = b.find(e).onFront();
         boolean low_health = (e.getCurrentHP() / (double) e.getMaxHP()) < 0.5;
@@ -113,7 +113,7 @@ public abstract class CreatureAI {
             if (r < 0.7){
                 useOnHeroFront(e, attack, b);
             } else {
-                useOnSelf(e, feint);
+                useOnSelf(e, feint, b);
             }
 
         } else if (on_front && low_health){
@@ -121,7 +121,7 @@ public abstract class CreatureAI {
             if (r < 0.4){
                 useOnHeroFront(e, attack, b);
             } else if (r < 0.6){
-                useOnSelf(e, feint);
+                useOnSelf(e, feint, b);
             } else {
                 retreat(e, b);
             }
@@ -129,7 +129,7 @@ public abstract class CreatureAI {
         } else if (!on_front && low_health){
 
             if (r < 0.8){
-                useOnSelf(e, evade);
+                useOnSelf(e, evade, b);
             } else {
                 advance(e, b);
             }
@@ -142,7 +142,7 @@ public abstract class CreatureAI {
 
     }
 
-    private static void dragon(Entity e, Battle b) throws InvalidTargetException {
+    private static void dragon(Entity e, Battle b) throws InvalidTargetException, InvalidActionException, OutOfRangeException, NotEnoughManaException {
 
         boolean on_front = b.find(e).onFront();
         boolean low_health = (e.getCurrentHP() / (double) e.getMaxHP()) < 0.2;
@@ -190,7 +190,7 @@ public abstract class CreatureAI {
         }
     }
 
-    private static void lich(Entity e, Battle b) throws InvalidTargetException {
+    private static void lich(Entity e, Battle b) throws InvalidTargetException, InvalidActionException, OutOfRangeException, NotEnoughManaException {
 
         boolean on_front = b.find(e).onFront();
         boolean low_health = (e.getCurrentHP() / (double) e.getMaxHP()) < 0.3;
@@ -245,35 +245,43 @@ public abstract class CreatureAI {
         }
     }
 
-    private static void skipTurn(Entity e, Battle b) throws InvalidTargetException {
-        new Move().act(b, e, e);
+    private static boolean use(Battle b, Entity e, Action a, Entity target) throws InvalidTargetException, InvalidActionException, OutOfRangeException, NotEnoughManaException {
+
+        boolean result = a.act(b, e, target);
+        String success = result ? "successful." : "unsuccessful.";
+        Arena.log(e.getName() + " used " + a.name + " on " + target.getName() + " and was " + success);
+        return result;
     }
 
-    private static void retreat(Entity e, Battle b) throws InvalidTargetException {
+    private static void skipTurn(Entity e, Battle b) throws InvalidTargetException, InvalidActionException, OutOfRangeException, NotEnoughManaException {
+        use(b, e, new Move(), e);
+    }
+
+    private static void retreat(Entity e, Battle b) throws InvalidTargetException, InvalidActionException, OutOfRangeException, NotEnoughManaException {
 
         double r = Math.random();
 
         Entity[] aux = creaturesOnBack(b);
 
         if (r < 0.33){
-            new Move().act(b, e, aux[0]);
+            use(b, e, new Move(), aux[0]);
         } else if (r < 0.66){
-            new Move().act(b, e, aux[1]);
+            use(b, e, new Move(), aux[1]);
         } else {
-            new Move().act(b, e, aux[2]);
+            use(b, e, new Move(), aux[2]);
         }
     }
 
-    private static void advance(Entity e, Battle b) throws InvalidTargetException {
+    private static void advance(Entity e, Battle b) throws InvalidTargetException, InvalidActionException, OutOfRangeException, NotEnoughManaException {
 
         double r = Math.random();
 
         Entity[] aux = creaturesOnFront(b);
 
         if (r < 0.5){
-            new Move().act(b, e, aux[0]);
+            use(b, e, new Move(), aux[0]);
         } else {
-            new Move().act(b, e, aux[1]);
+            use(b, e, new Move(), aux[1]);
         }
     }
 
@@ -286,9 +294,9 @@ public abstract class CreatureAI {
         double r = Math.random();
 
         if (r <= 0.5 && !(aux[0] instanceof PlaceHolder)){
-            a.act(b, e, aux[0]);
+            use(b, e, a, aux[0]);
         } else if (r > 0.5 && !(aux[1] instanceof PlaceHolder)) {
-            a.act(b, e, aux[1]);
+            use(b, e, a, aux[1]);
         } else {
             return false;
         }
@@ -306,9 +314,9 @@ public abstract class CreatureAI {
         double r = Math.random();
 
         if (r <= 0.5 && !(aux[0] instanceof PlaceHolder)){
-            a.act(b, e, aux[0]);
+            use(b, e, a, aux[0]);
         } else if (r > 0.5 && !(aux[1] instanceof PlaceHolder)) {
-            a.act(b, e, aux[1]);
+            use(b, e, a, aux[1]);
         } else {
             return false;
         }
@@ -325,9 +333,9 @@ public abstract class CreatureAI {
         double r = Math.random();
 
         if (r <= 0.5 && !(aux[0] instanceof PlaceHolder)){
-            a.act(b, e, aux[0]);
+            use(b, e, a, aux[0]);
         } else if (r > 0.5 && !(aux[1] instanceof PlaceHolder)) {
-            a.act(b, e, aux[1]);
+            use(b, e, a, aux[1]);
         } else {
             return false;
         }
@@ -345,11 +353,11 @@ public abstract class CreatureAI {
         double r = Math.random();
 
         if (r <= 0.33 && !(aux[0] instanceof PlaceHolder)){
-            a.act(b, e, aux[0]);
+            use(b, e, a, aux[0]);
         } else if (r < 0.66 && !(aux[1] instanceof PlaceHolder)) {
-            a.act(b, e, aux[1]);
+            use(b, e, a, aux[1]);
         } else if (!(aux[2] instanceof PlaceHolder)){
-            a.act(b, e, aux[2]);
+            use(b, e, a, aux[2]);
         } else {
             return false;
         }
@@ -359,18 +367,27 @@ public abstract class CreatureAI {
 
     private static void useOnSelf(Entity e, Action a, Battle b) throws InvalidTargetException, InvalidActionException, OutOfRangeException, NotEnoughManaException {
 
-        a.act(b, e, e);
+        use(b, e, a, e);
     }
 
-    private static boolean useOnRandomEmpty(Entity e, Action a, Battle b){
+    private static boolean useOnRandomEmpty(Entity e, Action a, Battle b) throws InvalidTargetException, NotEnoughManaException, OutOfRangeException, InvalidActionException{
 
         Entity[] aux = b.getEnemies();
         double r = Math.random();
         double f = 1 / (double) aux.length;
 
-    //    for (int i = 1; i < ){
+        for (int i = 1; i <= aux.length; i++){
 
-    //    }
+            if (r < f*i && aux[i-1] instanceof PlaceHolder){
+
+                use(b, e, a, aux[i-1]);
+                return true;
+
+            }
+
+        }
+
+        return false;
     }
 
     private static Entity[] heroesOnFront(Battle b){

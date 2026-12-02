@@ -2,9 +2,12 @@ package game.levels;
 
 import game.entities.Entity;
 import game.entities.PlaceHolder;
+import game.entities.Stats;
 import game.entities.creatures.Goblin;
 import game.entities.creatures.Skeleton;
+import game.items.Armor;
 import game.items.Item;
+import game.items.Weapon;
 
 import java.util.ArrayList;
 
@@ -37,7 +40,12 @@ public class Mission {
         ar0.add(new Skeleton(60, 15, 30, 1));
         ar0.add(new PlaceHolder());
 
-        m[0] = new Mission("m0", ar0, null, 50, 100);
+        ArrayList<Item> ir = new ArrayList<>();
+
+        ir.add(new Weapon("Steel Sword", 80, new Stats(40, 2, 2, 5), 1));
+        ir.add(new Armor("Chainmail Armor", 40, new Stats(8,8,2,2) , 1));
+
+        m[0] = new Mission("Goblin Cave", ar0, ir, 50, 100);
 
         return m;
 

@@ -18,7 +18,7 @@ public class Feint extends EffectAction {
             throw new InvalidTargetException("Can only be used on this character");
         }
 
-        return user.addEffect(new Evading(user.getLevel()));
+        return !user.addEffect(new Evading(user.getLevel()));
 
     }
 }

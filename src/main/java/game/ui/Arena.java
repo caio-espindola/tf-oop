@@ -10,6 +10,7 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.select.Select;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.shared.Registration;
 import game.entities.Entity;
 import game.entities.PlaceHolder;
 import game.entities.actions.Action;
@@ -17,6 +18,10 @@ import game.entities.creatures.Creature;
 import game.entities.creatures.CreatureAI;
 import game.entities.heroes.Hero;
 import game.exceptions.GameException;
+import game.exceptions.InvalidActionException;
+import game.exceptions.InvalidTargetException;
+import game.exceptions.NotEnoughManaException;
+import game.exceptions.OutOfRangeException;
 import game.levels.Battle;
 import game.levels.Mission;
 
@@ -45,33 +50,40 @@ public class Arena extends VerticalLayout {
     private static Paragraph[] hero_data;
     private static Paragraph[] enemy_data;
 
+    // Components are static and shared, but a new Arena is created on every navigation.
+    // Keep the listener registrations so the previous ones can be removed instead of piling up.
+    private static final ArrayList<Registration> listeners = new ArrayList<>();
+
     public Arena() {
+        listeners.forEach(Registration::remove);
+        listeners.clear();
+
         add(new H2("Arena"));
 
         mission_select.setLabel("Select Mission:");
         mission_select.setItems(Mission.getAllMissions());
         mission_select.setItemLabelGenerator(i -> i.getName());
-        mission_select.addValueChangeListener(vcl -> {
+        listeners.add(mission_select.addValueChangeListener(vcl -> {
             current_mission = mission_select.getValue();
             confirm_mission_button.setEnabled(true);
-        });
+        }));
 
         confirm_mission_button.setText("Confirm Mission");
         confirm_mission_button.setEnabled(false);
-        confirm_mission_button.addClickListener(clickEvent -> {
+        listeners.add(confirm_mission_button.addClickListener(clickEvent -> {
             setupBattle(current_mission);
             Summary.setRewards(current_mission);
             startBattle();
-        });
+        }));
 
         battle_log.setAriaLabel("Battle Log");
         battle_log.add(new Paragraph("Battle Begins"));
 
         end_battle_button.setText("End Battle");
         end_battle_button.setEnabled(false);
-        end_battle_button.addClickListener(e -> {
+        listeners.add(end_battle_button.addClickListener(e -> {
             getUI().ifPresent(ui -> ui.navigate(Summary.class));
-        });
+        }));
 
         for (int i = 0; i < 9; i++){
             entity_avatars[i] = new Avatar();
@@ -89,18 +101,18 @@ public class Arena extends VerticalLayout {
 
         HorizontalLayout bi = new HorizontalLayout();
 
-        action_selector.addValueChangeListener(vcl -> {
+        listeners.add(action_selector.addValueChangeListener(vcl -> {
             action_button.setEnabled(! target_selector.isEmpty());
-        });
+        }));
 
-        target_selector.addValueChangeListener(vcl -> {
+        listeners.add(target_selector.addValueChangeListener(vcl -> {
             action_button.setEnabled(! action_selector.isEmpty());
-        });
+        }));
 
         action_button.setEnabled(false);
-        action_button.addClickListener(clickEvent -> {
-            action(action_selector.getValue(), target_selector.getValue()); // being called twice per click?
-        });
+        listeners.add(action_button.addClickListener(clickEvent -> {
+            action(action_selector.getValue(), target_selector.getValue());
+        }));
 
         action_selector.setLabel("Action");
         target_selector.setLabel("Target");
@@ -224,9 +236,16 @@ public class Arena extends VerticalLayout {
 
         boolean result = false;
 
+        if (action == null || target == null){
+            Notification notif = Notification.show("Select an action and a target.");
+            notif.setPosition(Notification.Position.MIDDLE);
+            return false;
+        }
+
         try {
 
             result = action.act(battle, active_entity, target);
+        
             String success = result ? "successful." : "unsuccessful.";
 
             log(active_entity.getName() + " used " + action.name + " on " + target.getName() + " and was " + success);
@@ -293,16 +312,20 @@ public class Arena extends VerticalLayout {
             } else {
                 a.setColorIndex(0);
             }
+        }
 
-            if (e instanceof Creature) {
-                CreatureAI.act(e, battle);
+        if (e instanceof Creature) {
+                try {
+                    CreatureAI.act(e, battle);
+                    battle.passActive();
+                } catch (Exception ex) {
+                    Notification.show(ex.getMessage());
+                }
             } else {
 
                 action_selector.setItems(e.action());
 
             }
-
-        }
     }
 
     public static void setAvatarAtPos(Entity e, Battle.Position p){

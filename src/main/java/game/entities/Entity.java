@@ -78,8 +78,9 @@ public abstract class Entity implements Combatant {
      * Removes all active effects on this entity
      */
     public void clearEffects(){
-        for (Effect e : this.effects){
-            this.removeEffect(e);
+
+        for (int i = 0; i < this.effects.size(); i++){
+            this.removeEffect(this.effects.get(i));
         }
     }
 

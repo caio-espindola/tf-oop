@@ -1,5 +1,7 @@
 package game.ui;
 
+import com.vaadin.flow.component.UI;
+
 //import javax.swing.GroupLayout.Alignment;
 
 import com.vaadin.flow.component.button.Button;
@@ -39,7 +41,6 @@ public class MainView extends VerticalLayout {
         add(new Button("New Game", e -> getUI().ifPresent(ui -> ui.navigate(Gate.class))));
         add(new Button("Load Game", e -> loadGame()));
         add(new Button("Save Game", e -> saveGame()));
-        add(new Button("Options ", e -> add("Opções")));
     }
 
     private static void saveGame(){
@@ -270,6 +271,10 @@ public class MainView extends VerticalLayout {
             Shop.removeGold(Shop.getGold());
             Shop.addGold(Integer.parseInt(input.nextLine()));
 
+            Notification notif = Notification.show("Game loaded successfully");
+            notif.setPosition(Notification.Position.MIDDLE);
+            UI.getCurrent().navigate(Guild.class);
+
 
         } catch (InventoryFullException e){
 
@@ -282,6 +287,8 @@ public class MainView extends VerticalLayout {
             notif.setPosition(Notification.Position.MIDDLE);
             notif.setDuration(15000);
         }
+
+       
 
     }
 

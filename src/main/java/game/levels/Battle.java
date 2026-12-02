@@ -10,6 +10,7 @@ public class Battle {
 
     private Entity[] heroes, enemies;
     private int turn, count, active_pos;
+    private boolean finished = false;
 
     public enum Position {
         LEFT_BACK_TOP,
@@ -325,8 +326,10 @@ public class Battle {
                     enemy_victory? -1 : 0;
 
         if (victory == 1){
+            finished = true;
             Arena.enableEnd(true);
         } else if (victory == -1){
+            finished = true;
             Arena.enableEnd(false);
         }
     }
@@ -339,6 +342,10 @@ public class Battle {
 
     public void passActive(){
 
+        if (finished){
+            return;
+        }
+
         if ( active_pos < 4){
             active_pos += 4;
         } else {
@@ -350,6 +357,10 @@ public class Battle {
         }
 
         checkVictory();
+
+        if (finished){
+            return;
+        }
 
         Entity current = getFromPosition(Position.atIndex(active_pos));
 

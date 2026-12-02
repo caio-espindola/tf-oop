@@ -19,6 +19,6 @@ public class Evade extends EffectAction {
             throw new InvalidTargetException("Can only be used on this character");
         }
 
-        return user.addEffect(new Evading(1));
+        return !user.addEffect(new Evading(1));
     }
 }

@@ -18,7 +18,7 @@ public class Block extends EffectAction {
             throw new InvalidTargetException("Can only be used on this character");
         }
 
-        return user.addEffect(new Blocking(1));
+        return !user.addEffect(new Blocking(1));
 
     }
 

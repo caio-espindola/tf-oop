@@ -73,9 +73,10 @@ public class Summary extends VerticalLayout {
 
         ArrayList<Hero> aux = Guild.getHeroes();
 
-        for (Item i : rewards){
-            Inventory.addToInventory(i);
-        }
+        if (rewards != null){
+            for (Item i : rewards){
+                Inventory.addToInventory(i);
+        }}
 
         try {
             Shop.addGold(gold_reward);
