@@ -368,9 +368,9 @@ public abstract class CreatureAI {
         double r = Math.random();
         double f = 1 / (double) aux.length;
 
-        for (int i = 1; i < ){
+    //    for (int i = 1; i < ){
 
-        }
+    //    }
     }
 
     private static Entity[] heroesOnFront(Battle b){

@@ -19,7 +19,7 @@ import game.exceptions.NotEnoughGoldException;
 @Route(value = "shop", layout = MainLayout.class)
 public class Shop extends VerticalLayout {
 
-    private static int gold = 100;
+    private static int gold = 1000;
     private static final ArrayList<Item> stock = new ArrayList<>();
 
     public Shop(){

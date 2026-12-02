@@ -7,6 +7,7 @@ import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
@@ -177,9 +178,17 @@ public class Inventory extends VerticalLayout {
             } else if (i instanceof Gear){
 
                 equip_button.addClickListener(clickEvent -> {
-                    heroes.getValue().equip((Gear) i);
+                    Hero h = heroes.getValue();
+
+                    if (h == null) {
+                        Notification.show("Select a hero first");
+                        return;
+                    }
+
                     grid.setDetailsVisible(i, false);
                     Inventory.removeFromInventory(i);
+                    h.equip((Gear) i);
+                    heroes.clear();
                 });
 
                 add(rightPanel);
