@@ -6,6 +6,7 @@ import game.entities.actions.Move;
 import game.levels.Battle;
 import game.entities.actions.Action;
 import game.entities.effects.Effect;
+import game.ui.Arena;
 
 public abstract class Entity implements Combatant {
 

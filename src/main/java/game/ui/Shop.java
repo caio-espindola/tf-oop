@@ -44,7 +44,7 @@ public class Shop extends VerticalLayout {
         stock.add(new Weapon("Blessed Mace",        80,  new Stats(2, 2, 5, 40),     1)); // Cleric
         //armors in general
         stock.add(new Armor("Chainmail Armor", 40, new Stats(8,8,2,2) , 1));
-        stock.add(new Armor("Firewall Mail", 120, new Stats(12,12,6,6) , 2));
+        stock.add(new Armor("Firewall Mail",   120, new Stats(12,12,6,6) , 2));
         stock.add(new Armor("Immutable Plate", 350, new Stats(16,16,8,8) , 3));
         //talismans in general
         stock.add(new Amulet("Copper Pendant",         60,  new Stats(4, 4, 16, 16),   1));
@@ -56,7 +56,7 @@ public class Shop extends VerticalLayout {
         stock.add(new Weapon("Knight's Greatsword", 180, new Stats(70, 4, 4, 10),    2)); // Warrior
         stock.add(new Weapon("Elven Recurve Bow",   180, new Stats(10, 70, 4, 4),    2)); // Archer
         stock.add(new Weapon("Crystal Staff",       180, new Stats(4, 4, 70, 10),    2)); // Mage
-        stock.add(new Weapon("Templar's Mace",                180, new Stats(4, 4, 10, 70),    2)); // Cleric
+        stock.add(new Weapon("Templar's Mace",      180, new Stats(4, 4, 10, 70),    2)); // Cleric
         //rarity 3 weapons
         stock.add(new Weapon("Blue Screen Executioner",  400, new Stats(110, 6, 6, 20),   3)); // Warrior
         stock.add(new Weapon("Zero-Day Bow",        400, new Stats(20, 110, 6, 6),   3)); // Archer

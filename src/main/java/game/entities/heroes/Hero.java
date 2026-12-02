@@ -98,6 +98,8 @@ public abstract class Hero extends Entity {
 
         this.level_up_available--;
 
+        this.revive();
+
         return true;
 
     }

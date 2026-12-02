@@ -5,27 +5,33 @@ import game.levels.Battle;
 
 public class Fearsome extends Effect {
 
+    private boolean applied;
+
     public Fearsome(int duration){
 
         super(duration);
 
         this.name = "Fearsome";
-
+        this.applied = false;
     }
 
     @Override
     public boolean set(Battle b, Entity e) {
-        Battle.Position p = b.find(e);
-        Entity[] foe_list = p.onRight() ? b.getHeroes() : b.getEnemies();
-
-        for (Entity f : foe_list){
-            f.setDefense(f.getDefense() - 10);
-        }
-
         return true;
     }
 
     public boolean apply(Battle b, Entity e){
+        if (!applied){
+            Battle.Position p = b.find(e);
+            Entity[] foe_list = p.onRight() ? b.getHeroes() : b.getEnemies();
+
+            for (Entity f : foe_list){
+                f.setDefense(f.getDefense() - 10);
+            }
+
+            this.applied = true;
+        }
+
         return true;
     }
 

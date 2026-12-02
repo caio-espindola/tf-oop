@@ -25,8 +25,6 @@ public class Summary extends VerticalLayout {
     public Summary() {
         add(new H2("Battle Summary"));
 
-        VerticalLayout summary = new VerticalLayout();
-
         MultiSelectListBox<String> item_summary = new MultiSelectListBox<>();
         item_summary.add(new Paragraph("Items Gained:"));
 
@@ -42,7 +40,7 @@ public class Summary extends VerticalLayout {
         Paragraph gold = new Paragraph("Gold Gained: " + gold_reward);
         Paragraph xp = new Paragraph("XP Gained: " + xp_reward);
 
-        add(summary, gold, xp);
+        add(item_summary, gold, xp);
 
         add(new Button("Return to Guild Hall", e -> {
             applyRewards();

@@ -77,6 +77,7 @@ public class Arena extends VerticalLayout {
         }));
 
         battle_log.setAriaLabel("Battle Log");
+        battle_log.removeAll();
         battle_log.add(new Paragraph("Battle Begins"));
 
         end_battle_button.setText("End Battle");
@@ -315,17 +316,19 @@ public class Arena extends VerticalLayout {
         }
 
         if (e instanceof Creature) {
+
                 try {
                     CreatureAI.act(e, battle);
                     battle.passActive();
                 } catch (Exception ex) {
                     Notification.show(ex.getMessage());
                 }
-            } else {
 
-                action_selector.setItems(e.action());
+        } else {
 
-            }
+            action_selector.setItems(e.action());
+
+        }
     }
 
     public static void setAvatarAtPos(Entity e, Battle.Position p){
