@@ -1,6 +1,8 @@
 # tf-oop
 Trabalho Final da disciplina de Programação Orientada a Objetos
 
+LINK PARA VIDEO: LINK
+
 TO DO:
 
  - Implementar GUI (Mora)
